@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: warehouse
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-retries 20
+    env:
+      WAREHOUSE_HOST: localhost
+      WAREHOUSE_PORT: "5432"
+      WAREHOUSE_DB: warehouse
+      WAREHOUSE_USER: postgres
+      WAREHOUSE_PASSWORD: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+
+      - name: Unit tests
+        run: pytest -q tests
+
+      - name: Create raw tables
+        run: psql -h localhost -U postgres -d warehouse -v ON_ERROR_STOP=1 -f sql/init.sql
+
+      - name: Load sample data (offline fixtures)
+        run: python -m ingestion.run fixtures tests/fixtures
+
+      - name: dbt build (models + data tests)
+        run: dbt build --project-dir dbt --profiles-dir dbt

@@ -1,0 +1,47 @@
+services:
+  warehouse:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: warehouse
+    ports:
+      - "5433:5432"            # connect from your PC (DBeaver, psql) on localhost:5433
+    volumes:
+      - warehouse_data:/var/lib/postgresql/data
+      - ./sql/00_airflow_db.sql:/docker-entrypoint-initdb.d/00_airflow_db.sql:ro
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 20
+
+  airflow:
+    build: .
+    command: standalone
+    ports:
+      - "8080:8080"
+    env_file:
+      - path: .env
+        required: false        # optional: put NVD_API_KEY=... in .env for faster NVD loads
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"   # local demo: no login screen
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://postgres:postgres@warehouse:5432/airflow
+      WAREHOUSE_HOST: warehouse
+      WAREHOUSE_PORT: "5432"
+      WAREHOUSE_DB: warehouse
+      WAREHOUSE_USER: postgres
+      WAREHOUSE_PASSWORD: postgres
+      PYTHONPATH: /opt/airflow
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./ingestion:/opt/airflow/ingestion
+      - ./dbt:/opt/airflow/dbt
+    depends_on:
+      warehouse:
+        condition: service_healthy
+
+volumes:
+  warehouse_data:

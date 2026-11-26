@@ -1,0 +1,19 @@
+name: vuln_priority
+version: "1.0.0"
+config-version: 2
+profile: vuln_priority
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  vuln_priority:
+    staging:
+      +schema: staging
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table

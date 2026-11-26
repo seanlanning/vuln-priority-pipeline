@@ -1,0 +1,17 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Untouched data landed by the Python ingestion jobs.
+    schema: raw
+    loaded_at_field: _loaded_at
+    freshness:
+      warn_after: {count: 2, period: day}
+      error_after: {count: 7, period: day}
+    tables:
+      - name: nvd_cves
+        description: One row per CVE from the NIST NVD API 2.0; full JSON record in `payload`.
+      - name: kev
+        description: CISA Known Exploited Vulnerabilities catalog; full JSON record in `payload`.
+      - name: epss
+        description: Latest daily EPSS exploit-probability score for every CVE.

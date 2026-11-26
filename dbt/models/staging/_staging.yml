@@ -1,0 +1,39 @@
+version: 2
+
+models:
+  - name: stg_nvd__cves
+    description: Parsed NVD records, rejected CVEs removed.
+    columns:
+      - name: cve_id
+        data_tests: [unique, not_null]
+      - name: cvss_score
+        data_tests:
+          - value_between:
+              arguments: {min_value: 0, max_value: 10}
+      - name: cvss_severity
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'NONE', 'UNSCORED']
+
+  - name: stg_kev__vulns
+    description: CISA KEV catalog, one row per exploited CVE.
+    columns:
+      - name: cve_id
+        data_tests: [unique, not_null]
+      - name: date_added
+        data_tests: [not_null]
+
+  - name: stg_epss__scores
+    columns:
+      - name: cve_id
+        data_tests: [unique, not_null]
+      - name: epss_score
+        data_tests:
+          - not_null
+          - value_between:
+              arguments: {min_value: 0, max_value: 1}
+      - name: epss_percentile
+        data_tests:
+          - value_between:
+              arguments: {min_value: 0, max_value: 1}

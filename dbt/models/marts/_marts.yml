@@ -1,0 +1,35 @@
+version: 2
+
+models:
+  - name: fct_vuln_priority
+    description: >
+      One row per CVE with a patch-priority tier (P1-P4), a 0-100 risk score and a
+      plain-English reason, combining NVD severity, CISA KEV exploitation and EPSS likelihood.
+    columns:
+      - name: cve_id
+        data_tests: [unique, not_null]
+      - name: priority_tier
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['P1', 'P2', 'P3', 'P4']
+      - name: risk_score
+        data_tests:
+          - value_between:
+              arguments: {min_value: 0, max_value: 100}
+
+  - name: mart_vendor_risk
+    columns:
+      - name: vendor
+        data_tests: [unique, not_null]
+
+  - name: mart_priority_summary
+    columns:
+      - name: priority_tier
+        data_tests: [unique]
+
+  - name: mart_critical_but_unlikely
+    columns:
+      - name: cve_id
+        data_tests: [unique]
