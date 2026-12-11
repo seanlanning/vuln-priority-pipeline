@@ -13,6 +13,8 @@ jobs:
   live:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    permissions:
+      contents: write   # lets the run save its results into results/
     services:
       postgres:
         image: postgres:16
@@ -39,7 +41,7 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -r requirements-dev.txt
+      - run: pip install -r requirements-dev.txt playwright
 
       - name: Create raw tables
         run: psql -h localhost -U postgres -d warehouse -v ON_ERROR_STOP=1 -f sql/init.sql
@@ -66,3 +68,17 @@ jobs:
         with:
           name: live-results
           path: top_priorities.csv
+
+      - name: Render results card
+        run: |
+          sudo apt-get install -y -qq fonts-inter > /dev/null || true
+          python -m playwright install --with-deps chromium > /dev/null
+          python -m scripts.render_results
+
+      - name: Save results to the repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results
+          git commit -m "Live run results $(date -u +%Y-%m-%d)" || echo "no changes"
+          git push
