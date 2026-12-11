@@ -16,6 +16,12 @@ Every day it pulls **real data from three public sources**, combines them, and r
 
 CVSS alone flags a large share of CVEs as High or Critical, while only a small fraction are ever exploited. Layering in KEV and EPSS shrinks the "urgent" list to the vulnerabilities that actually get used.
 
+## Latest live run
+
+![Live run results](results/live-results.png)
+
+Real data, real run (Dec 2026): **12,214** CVEs scored. **1,373** are rated CRITICAL by CVSS, yet **526 (38%)** of those show no sign of exploitation, while **1,825** confirmed-exploited CVEs (364 tied to ransomware) go straight to P1. Full numbers, including the top 10 to patch now, are in [results/SUMMARY.md](results/SUMMARY.md). Re-run any time from **Actions → Live run → Run workflow**.
+
 ## Architecture
 
 ```mermaid
