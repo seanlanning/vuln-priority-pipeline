@@ -127,3 +127,4 @@ pytest -q tests
 - Join against an asset inventory (which CVEs affect software *we* run)
 - Keep daily EPSS history to alert on sudden probability spikes
 - Dashboard on `fct_vuln_priority` (Metabase or Superset)
+
